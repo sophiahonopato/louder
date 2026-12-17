@@ -22,7 +22,7 @@ const FAQ = [
   ['O que a Louder oferece?', 'Branding (identidade de marca e identidade pessoal), marketing, audiovisual e sites.'],
   ['Vocês só atendem empresas de tecnologia?', 'Nosso foco são empresas de tecnologia e eventos tech, mas também atendemos marcas, pessoas e eventos de outros nichos.'],
   ['Vocês atendem eventos de comunidade?', 'Sim! Eventos feitos por comunidades tech estão no coração da Louder.'],
-  ['Quanto tempo leva um projeto?', 'Uma landing page costuma levar de 2 a 3 semanas; uma identidade de marca, um pouco mais. Combinamos o prazo com você.'],
+  ['Quanto tempo leva um projeto?', 'Uma landing page costuma levar de 1 a 2 semanas; uma identidade de marca, um pouco mais. Combinamos o prazo com você.'],
   ['Como pedir um orçamento?', 'É só preencher o formulário de contato. Respondemos com uma proposta personalizada.'],
 ]
 
@@ -197,17 +197,10 @@ function Faq() {
 
 export default function App() {
   const [ready, setReady] = useState(false)
-  const [sent, setSent] = useState(false)
+  const canDrag = useMemo(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, [])
   const { scrollYProgress } = useScroll()
   const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 25 })
-
-  function enviar(e) {
-    e.preventDefault()
-    const f = new FormData(e.target)
-    const texto = `Olá, Louder! Vim pelo site.\n\n*Nome:* ${f.get('nome')}\n*E-mail:* ${f.get('email')}\n*Projeto:* ${f.get('mensagem')}`
-    window.open(`https://wa.me/5511989521208?text=${encodeURIComponent(texto)}`, '_blank')
-    setSent(true)
-  }
+  const whats = `https://wa.me/5511989521208?text=${encodeURIComponent('Olá, Louder! Vim pelo site e quero saber mais sobre os serviços.')}`
 
   const foot = useRef(null)
   const { scrollYProgress: fp } = useScroll({ target: foot, offset: ['start end', 'end end'] })
@@ -235,9 +228,9 @@ export default function App() {
       <section className="sec" id="equipe">
         <span className="eyebrow mono">// Nossa equipe</span>
         <Words className="h2" text="Uma equipe. Uma voz alta." hl={['alta']} />
-        <p className="mono" style={{ color: '#8a8a94', marginTop: 20 }}>Arraste os cards ✦</p>
+        {canDrag && <p className="mono" style={{ color: '#8a8a94', marginTop: 20 }}>Arraste os cards ✦</p>}
         <div className="team">{TEAM.map(([n, role, desc], i) => (
-          <motion.div key={n} className="card hov" drag dragSnapToOrigin dragElastic={0.4} whileDrag={{ scale: 1.06, rotate: 4, cursor: 'grabbing' }}
+          <motion.div key={n} className="card hov" drag={canDrag} dragSnapToOrigin dragElastic={0.4} whileDrag={{ scale: 1.06, rotate: 4, cursor: 'grabbing' }}
             initial={{ opacity: 0, y: 60, rotate: i % 2 ? 3 : -3 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, delay: i * 0.15, ease }} whileHover={{ y: -8 }}>
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 18 + i * 6, repeat: Infinity, ease: 'linear' }} className="av"><Star width="100%" height="100%" /></motion.div>
             <div><span className="mono acc">{role}</span><h4>{n}</h4><p>{desc}</p></div>
@@ -249,7 +242,6 @@ export default function App() {
         <Words className="h2" text="Capricho, criatividade e compromisso em cada projeto." hl={['criatividade']} />
         <motion.div className="grid4" initial="h" whileInView="s" viewport={{ once: true, margin: '-10%' }} transition={{ staggerChildren: 0.12 }}>{WHY.map(([t, d]) => <Tilt key={t} t={t} d={d} />)}</motion.div>
         <div className="stats">
-          <div className="stat"><b><Count to={TEAM.length} /></b><span className="mono">Pessoas no time</span></div>
           <div className="stat"><b><Count to={SERVICES.length} /></b><span className="mono">Áreas de atuação</span></div>
         </div>
       </section>
@@ -269,15 +261,7 @@ export default function App() {
       <section className="sec" id="contato">
         <span className="eyebrow mono">// Contato</span>
         <Words className="h2" text="Hora de fazer sua marca ser ouvida." hl={['ouvida']} />
-        <AnimatePresence mode="wait">
-          {sent ? <motion.p key="ok" className="mono acc" style={{ marginTop: 40 }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}>✦ Abrimos o WhatsApp para você. É só apertar enviar!</motion.p> :
-            <motion.form key="f" exit={{ opacity: 0, y: -20 }} onSubmit={enviar}>
-              <input required name="nome" placeholder="Nome *" />
-              <input required name="email" type="email" placeholder="E-mail *" />
-              <textarea required name="mensagem" rows={3} placeholder="Conte sobre sua marca, empresa ou evento *" />
-              <motion.button className="cta" style={{ justifySelf: 'start' }} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}>Enviar pelo WhatsApp ↗</motion.button>
-            </motion.form>}
-        </AnimatePresence>
+        <motion.a className="cta" href={whats} target="_blank" rel="noopener noreferrer" style={{ marginTop: 40 }} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}>Falar no WhatsApp ↗</motion.a>
       </section>
 
       <footer ref={foot}>
